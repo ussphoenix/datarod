@@ -24,8 +24,7 @@ interface BreadcrumbPropsWithLoading {
 }
 
 type BreadcrumbProps =
-  | BreadcrumbPropsWithBreadcrumbs
-  | BreadcrumbPropsWithLoading;
+  BreadcrumbPropsWithBreadcrumbs | BreadcrumbPropsWithLoading;
 
 export default function Breadcrumbs(props: BreadcrumbProps): React.JSX.Element {
   const { breadcrumbs, loading } = props;

@@ -1,5 +1,5 @@
 /**
- * apollo-upload-client v19 ships JSDoc-based types that aren't exposed through
+ * apollo-upload-client ships JSDoc-based types that aren't exposed through
  * its package "exports" map, so the deep ESM import has no resolvable types.
  * Declare the upload link (a drop-in HttpLink replacement) ourselves.
  *
