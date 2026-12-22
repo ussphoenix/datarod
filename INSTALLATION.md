@@ -49,17 +49,22 @@ Administrative functions in the app are assigned based on a defined role.
 
 ## Configure The Bot
 
-Create a `.production.env` file. If you are managing environment variables for deployment in another fashion, configure the following variables there.
+Create a `.env.prod` file for production, or a `.env` file for local development. If you are managing environment variables for deployment in another fashion, configure the following variables there.
+
+Only the variables listed in `docker-compose.yml` and `docker-compose.prod.yml` are passed to the containers. A new variable needs to be added there too.
 
 Inside of this new file, paste the following:
 
 ```
+SECRET_KEY=<A long random string>
+MYSQL_ROOT_PASSWORD=<Database root password>
+MYSQL_PASSWORD=<Database password>
+DATABASE_PASSWORD=<Same value as MYSQL_PASSWORD>
 DISCORD_TOKEN=<Discord Bot Token - Created when you created the bot>
 DISCORD_GUILD_ID=<Guild ID - Copied out of Discord>
 SOCIAL_AUTH_DISCORD_KEY=<Discord Client ID - Created on the OAuth2 Tab>
 SOCIAL_AUTH_DISCORD_SECRET=<Discord Client Secret - Created on the OAuth2 Tab>
 DISCORD_GUILD_STAFF_ROLE_ID=<Role ID - Copied out of Discord>
-
 ```
 
 ## Invite the Bot

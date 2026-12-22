@@ -7,6 +7,9 @@ export default defineConfig({
   base: "/",
   plugins: [react(), tailwindcss()],
   build: {
+    // Django serves the build from here
+    outDir: "../backend/spa",
+    emptyOutDir: true,
     sourcemap: "hidden",
   },
   resolve: {

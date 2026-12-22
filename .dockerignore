@@ -1,0 +1,32 @@
+.git
+.gitignore
+.gitsecret/
+.claude/
+.readme/
+**/*.log
+**/.DS_Store
+
+# Secrets / local env — never bake into the image
+.env
+.env.*
+*.env
+*.secret
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/*.egg-info/
+**/.venv/
+**/venv/
+**/.ruff_cache/
+**/.ropeproject/
+
+# Node / frontend build output (rebuilt inside the image)
+**/node_modules/
+frontend/dist/
+
+# Backend host-built artifacts and local data
+backend/spa/
+backend/staticfiles/
+backend/media/
+backend/legacy/

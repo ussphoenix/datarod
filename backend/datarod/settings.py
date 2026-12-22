@@ -71,6 +71,7 @@ MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "datarod.middleware.SPAFallbackMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -110,7 +111,7 @@ DATABASES = {
         "NAME": get_env("DATABASE_NAME", "datarod"),
         "USER": get_env("DATABASE_USER", "backend"),
         "PASSWORD": get_env("DATABASE_PASSWORD"),
-        "HOST": get_env("DATABASE_HOST", "mysql"),
+        "HOST": get_env("DATABASE_HOST", "db"),
         "PORT": get_env("DATABASE_PORT", "3306"),
         "OPTIONS": {"charset": "utf8mb4"},
     }
@@ -162,6 +163,13 @@ USE_TZ = True
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATIC_URL = "backend/static/"
+
+# The frontend build is served from the site root. It is only present in the
+# production image, or after running a build locally.
+SPA_DIR = BASE_DIR / "spa"
+WHITENOISE_ROOT = SPA_DIR if SPA_DIR.exists() else None
+# Vite puts a content hash in these filenames, so they can be cached forever
+WHITENOISE_IMMUTABLE_FILE_TEST = r"^/assets/"
 
 
 # Media files (user uploaded files)

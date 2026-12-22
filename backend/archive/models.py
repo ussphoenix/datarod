@@ -1,6 +1,6 @@
 from django.db import models
 
-from utils.models import make_upload_path
+from utils.models import RandomUploadPath
 
 
 class Tag(models.Model):
@@ -17,7 +17,7 @@ class Tag(models.Model):
     name = models.CharField(max_length=128)
     slug = models.SlugField(max_length=64, unique=True)
     banner = models.ImageField(
-        upload_to=make_upload_path("banners"), null=True, blank=True
+        upload_to=RandomUploadPath("banners"), null=True, blank=True
     )
     tag_type = models.CharField(max_length=64, choices=TagType, default=TagType.EVENTS)
     description = models.TextField(null=True, blank=True)

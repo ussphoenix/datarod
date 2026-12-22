@@ -9,20 +9,17 @@ Browseable Discord archive website and archive bot
 
 ## Development Quickstart
 
-Run the whole project:
+Create a `.env` file in the project root (see [Configuration](INSTALLATION.md#configure-the-bot)), or run `make secrets-reveal` if you have access to the encrypted one. Then:
 
 ```shell
-docker compose build
+make dev              # build and run the stack in the foreground
 
-# Optional: keep database and proxy running in the background
-docker compose up -d mysql valkey twilight
-
-# Run once: apply migrations and create a superuser
-docker compose run --rm  backend python manage.py migrate
-docker compose run --rm  backend python manage.py createsuperuser
-
-docker compose up
+# Run once, in a second terminal
+make migrate
+make createsuperuser
 ```
+
+Run `make help` to see every available command.
 
 Once the project has started up:
 
@@ -46,7 +43,7 @@ Backend service for datarod and Discord bot for archive data ingestion. [Django]
 
 ### Components
 
-- `mysql` - Database
+- `db` - MySQL database
 - `valkey` - Memory store
 - `django-rq` - Async task queue
 - `twilight-rs` - HTTP reverse proxy for Discord's API to handle rate limiting
@@ -54,6 +51,26 @@ Backend service for datarod and Discord bot for archive data ingestion. [Django]
 ## Frontend (`/frontend`)
 
 Frontend service for the Phoenix archive. React + Typescript + Vite.
+
+## Deployment
+
+In production, one image (the root `Dockerfile`) runs the web server, the bot, and the task queue. Django serves everything from a single origin:
+
+| Path                  | Served by                      |
+| --------------------- | ------------------------------ |
+| `/backend/...`        | Django (GraphQL, admin, login) |
+| `/backend/static/...` | WhiteNoise (admin assets)      |
+| `/media/...`          | Django (tag banners, public)   |
+| everything else       | the frontend build             |
+
+`.env.prod` is encrypted with [git-secret](https://git-secret.io/). To deploy:
+
+```shell
+make secrets-reveal   # decrypt .env.prod
+make deploy-prod      # copy the project to the server, then rebuild and restart
+```
+
+Migrations are applied each time the backend starts.
 
 ## Workflow
 
@@ -100,8 +117,8 @@ docker compose run --rm  backend python manage.py import_newer_html --tag TAG --
 
 #### Backing Up
 
-The entire archive could (and **should**) be backed up regularly:
+The entire archive could (and **should**) be backed up regularly. On the production server:
 
 ```shell
-docker compose exec mysql sh -c 'exec mysqldump --all-databases -uroot -p"$MYSQL_ROOT_PASSWORD"' > ./all-databases.sql
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T db sh -c 'exec mysqldump --all-databases -uroot -p"$MYSQL_ROOT_PASSWORD"' > ./all-databases.sql
 ```

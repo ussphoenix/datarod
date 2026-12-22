@@ -1,42 +1,36 @@
-FROM python:3.13-trixie
+# Backend development image
+FROM python:3.13-slim AS backend
 
-LABEL org.opencontainers.image.title="Phoenix Archive (datrod)"
-LABEL org.opencontainers.image.description="Phoenix Archive Backend Service"
+LABEL org.opencontainers.image.title="Phoenix Archive (datarod)"
+LABEL org.opencontainers.image.description="Phoenix Archive backend development image"
 LABEL org.opencontainers.image.authors="Winston Astrachan"
 
+# Build dependencies for mysqlclient
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+    build-essential \
+    default-libmysqlclient-dev \
+    pkg-config; \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy uv from the official image
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+# Keep the virtualenv outside /app so /app can be bind mounted
 ENV PYTHONUNBUFFERED=1 \
-    UV_PROJECT_ENVIRONMENT="/usr/local" \
-    UV_NO_MANAGED_PYTHON="1"
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PATH="/opt/venv/bin:$PATH"
 
-# Install build dependencies
-RUN <<EOT
-    set -eux
-    pip install -U uv
-EOT
-
-# Install app dependencies before application for layer cache
-COPY pyproject.toml /app/
-COPY uv.lock /app/
-RUN <<EOT
-    set -eux
-    cd /app
-    uv sync --locked
-EOT
-
-COPY . /app
 WORKDIR /app
 
-# Prepare staticfiles
-RUN <<EOT
-    set -eux
-    cd /app
-    python manage.py collectstatic
-EOT
+# Install python dependencies
+COPY pyproject.toml uv.lock ./
+RUN set -eux; uv sync --frozen --no-install-project
 
-EXPOSE 8080
-CMD ["gunicorn", \
-    "--bind", ":8080", \
-    "--workers", "4", \
-    "--threads", "4", \
-    "--pid", "/var/run/gunicorn.pid", \
-    "datarod.wsgi:application"]
+COPY . .
+
+EXPOSE 8000
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]

@@ -1,0 +1,110 @@
+services:
+  db:
+    image: mysql:9.0
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-datarod}
+      MYSQL_USER: ${MYSQL_USER:-backend}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-datarod}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  valkey:
+    image: valkey/valkey:8
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  twilight:
+    image: ghcr.io/twilight-rs/http-proxy
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN:-}
+
+  backend:
+    build:
+      context: ./backend
+      target: backend
+    command: python manage.py runserver 0.0.0.0:8000
+    environment: &backend-environment
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-0.0.0.0,localhost,127.0.0.1}
+      CORS_ALLOW_ALL_ORIGINS: ${CORS_ALLOW_ALL_ORIGINS:-1}
+      DATABASE_HOST: db
+      DATABASE_NAME: ${DATABASE_NAME:-datarod}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-datarod}
+      DATABASE_PORT: ${DATABASE_PORT:-3306}
+      DATABASE_USER: ${DATABASE_USER:-backend}
+      DEBUG: ${DEBUG:-1}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-0}
+      DISCORD_GUILD_STAFF_ROLE_ID: ${DISCORD_GUILD_STAFF_ROLE_ID:-}
+      DISCORD_TOKEN: ${DISCORD_TOKEN:-}
+      SECRET_KEY: ${SECRET_KEY:-dev-insecure-change-me}
+      SOCIAL_AUTH_DISCORD_KEY: ${SOCIAL_AUTH_DISCORD_KEY:-}
+      SOCIAL_AUTH_DISCORD_SECRET: ${SOCIAL_AUTH_DISCORD_SECRET:-}
+      SOCIAL_AUTH_LOGIN_ERROR_URL: ${SOCIAL_AUTH_LOGIN_ERROR_URL:-http://localhost:8080/}
+      SOCIAL_AUTH_LOGIN_REDIRECT_URL: ${SOCIAL_AUTH_LOGIN_REDIRECT_URL:-http://localhost:8080/}
+      SOCIAL_AUTH_REDIRECT_IS_HTTPS: ${SOCIAL_AUTH_REDIRECT_IS_HTTPS:-0}
+    volumes:
+      - ./backend:/app:cached
+    ports:
+      - "8000:8000"
+    depends_on: &backend-depends-on
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      twilight:
+        condition: service_started
+
+  bot:
+    build:
+      context: ./backend
+      target: backend
+    command: python manage.py runbot
+    restart: unless-stopped
+    environment: *backend-environment
+    volumes:
+      - ./backend:/app:ro
+    depends_on: *backend-depends-on
+
+  rq:
+    build:
+      context: ./backend
+      target: backend
+    command: python manage.py rqworker high default
+    environment: *backend-environment
+    volumes:
+      - ./backend:/app:ro
+    depends_on: *backend-depends-on
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    command: npm run dev
+    volumes:
+      - ./frontend:/app:cached
+      - /app/node_modules
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:

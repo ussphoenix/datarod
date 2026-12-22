@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build-production": "tsc && vite build --mode=production",
     "lint": "tsc -b && biome check . --error-on-warnings",
     "format": "biome check --write ."
   },

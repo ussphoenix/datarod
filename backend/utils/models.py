@@ -1,30 +1,25 @@
 import os
-from typing import Callable
 from uuid import uuid4
 
 from django.db import models
+from django.utils.deconstruct import deconstructible
 
 
-def make_upload_path(path: str) -> Callable[models.Model, str]:
+# A class rather than a function, so Django can write it into migrations
+@deconstructible
+class RandomUploadPath:
     """When used with a ImageField or FileField, returns
     an upload path with a randomly generated filename.
-
-    Args:
-        - instance: a Model instance
-        - filename: user-uploaded file name as a string
-
-    Returns:
-        Upload Path (as a string)
 
     Example:
 
         class MyModel(models.Model):
-            my_image = models.ImageField(upload_to=make_upload_path("/files"), null=True, blank=True)
+            my_image = models.ImageField(upload_to=RandomUploadPath("files"), null=True, blank=True)
     """
 
-    def wrapper(instance: models.Model, filename: str) -> str:
-        ext = filename.split(".")[-1]
-        filename = "{}.{}".format(uuid4().hex, ext)
-        return os.path.join(path, filename)
+    def __init__(self, path: str):
+        self.path = path
 
-    return wrapper
+    def __call__(self, instance: models.Model, filename: str) -> str:
+        ext = filename.split(".")[-1]
+        return os.path.join(self.path, f"{uuid4().hex}.{ext}")

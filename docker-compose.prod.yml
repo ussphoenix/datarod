@@ -1,0 +1,137 @@
+services:
+  db:
+    image: mysql:9.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-datarod}
+      MYSQL_USER: ${MYSQL_USER:-backend}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - internal
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  valkey:
+    image: valkey/valkey:8
+    restart: unless-stopped
+    # Holds queued archive jobs, so the data is kept between restarts
+    volumes:
+      - valkey-data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  twilight:
+    image: ghcr.io/twilight-rs/http-proxy
+    restart: unless-stopped
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?}
+    networks:
+      - internal
+
+  # The bot and rq services reuse the image built here
+  backend:
+    image: datarod-app
+    build:
+      context: ./
+      dockerfile: Dockerfile
+      target: app
+    restart: unless-stopped
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             exec gunicorn datarod.wsgi:application --bind 0.0.0.0:8000"
+    environment: &backend-environment
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-ussphoenixarchive.com}
+      CORS_ALLOW_ALL_ORIGINS: ${CORS_ALLOW_ALL_ORIGINS:-0}
+      DATABASE_HOST: db
+      DATABASE_NAME: ${DATABASE_NAME:-datarod}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
+      DATABASE_PORT: ${DATABASE_PORT:-3306}
+      DATABASE_USER: ${DATABASE_USER:-backend}
+      DEBUG: ${DEBUG:-0}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?}
+      DISCORD_GUILD_STAFF_ROLE_ID: ${DISCORD_GUILD_STAFF_ROLE_ID:?}
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?}
+      GUNICORN_CMD_ARGS: ${GUNICORN_CMD_ARGS:---workers 4 --threads 4}
+      SECRET_KEY: ${SECRET_KEY:?}
+      SOCIAL_AUTH_DISCORD_KEY: ${SOCIAL_AUTH_DISCORD_KEY:?}
+      SOCIAL_AUTH_DISCORD_SECRET: ${SOCIAL_AUTH_DISCORD_SECRET:?}
+      SOCIAL_AUTH_LOGIN_ERROR_URL: ${SOCIAL_AUTH_LOGIN_ERROR_URL:-https://ussphoenixarchive.com/}
+      SOCIAL_AUTH_LOGIN_REDIRECT_URL: ${SOCIAL_AUTH_LOGIN_REDIRECT_URL:-https://ussphoenixarchive.com/}
+      SOCIAL_AUTH_REDIRECT_IS_HTTPS: ${SOCIAL_AUTH_REDIRECT_IS_HTTPS:-1}
+    volumes:
+      - media:/app/media
+    expose:
+      - 8000
+    networks:
+      - internal
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      # HTTP to HTTPS redirect
+      traefik.http.routers.phxfe-http.entrypoints: "web"
+      traefik.http.routers.phxfe-http.rule: "Host(`ussphoenixarchive.com`)"
+      traefik.http.routers.phxfe-http.middlewares: "phxfe-redirect-https"
+      traefik.http.middlewares.phxfe-redirect-https.redirectscheme.scheme: "https"
+      # Endpoint registration
+      traefik.http.routers.phxfe.entrypoints: "websecure"
+      traefik.http.routers.phxfe.rule: "Host(`ussphoenixarchive.com`)"
+      traefik.http.routers.phxfe.tls: "true"
+      traefik.http.routers.phxfe.tls.certresolver: "le"
+      traefik.http.routers.phxfe.middlewares: "phxfe-compress,phxfe-bodylimit"
+      traefik.http.middlewares.phxfe-compress.compress: "true"
+      traefik.http.middlewares.phxfe-bodylimit.buffering.maxRequestBodyBytes: "12582912" # Hard cap on request body size (≈12MB)
+      traefik.http.services.phxfe.loadbalancer.server.port: "8000"
+    depends_on: &backend-depends-on
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      twilight:
+        condition: service_started
+
+  bot:
+    image: datarod-app
+    restart: unless-stopped
+    command: python manage.py runbot
+    environment: *backend-environment
+    networks:
+      - internal
+    depends_on: *backend-depends-on
+
+  rq:
+    image: datarod-app
+    restart: unless-stopped
+    command: python manage.py rqworker high default
+    environment: *backend-environment
+    networks:
+      - internal
+    depends_on: *backend-depends-on
+
+volumes:
+  mysql-data:
+  valkey-data:
+  media:
+
+networks:
+  proxy:
+    name: proxy
+    external: true
+  internal:

@@ -20,15 +20,15 @@ from social_core.actions import do_auth
 from social_django.utils import psa
 
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import REDIRECT_FIELD_NAME, logout
 from django.shortcuts import redirect
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 
 from api.schema import schema
+from datarod.views import media
 
 
 def logout_view(request):
@@ -66,7 +66,6 @@ urlpatterns = [
             ]
         ),
     ),
+    re_path(r"^media/(?P<path>.+)$", media, name="media"),
+    # Anything not matched above is served the frontend by SPAFallbackMiddleware
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
