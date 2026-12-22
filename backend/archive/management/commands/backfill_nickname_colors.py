@@ -8,7 +8,7 @@ class Command(BaseCommand):
     help = "Populate the color of all un-colored nicknames from the Discord API"
 
     def handle(self, *args, **options):
-        nicknames = Nickname.objects.all()
+        nicknames = Nickname.objects.all()  # ty: ignore[missing-attribute]
         for nickname in nicknames.iterator():
             try:
                 update_color_from_roles(nickname)

@@ -15,6 +15,8 @@ class Discord(DiscordOAuth2):
     def user_data(self, access_token, *args, **kwargs):
         # Basic user data from superclass
         data = super().user_data(access_token, *args, **kwargs)
+        if data is None:
+            raise AuthPolicyError(self)
 
         # Fetch and append guild information (roles)
         url = f"https://{self.HOSTNAME}/api/users/@me/guilds/{settings.DISCORD_GUILD_ID}/member"

@@ -11,7 +11,7 @@ from bot.jobs import archive_discord_channel
 
 # Monkeypatch discord.http to use reverse proxy for Discord's API
 http.Route.BASE = f"{settings.DISCORD_BASE_URL}/api/v10"
-http._set_api_version = lambda v: f"{settings.DISCORD_BASE_URL}/api/v{v}"
+http._set_api_version = lambda v: f"{settings.DISCORD_BASE_URL}/api/v{v}"  # ty: ignore[invalid-assignment]
 
 
 GUILD = discord.Object(id=settings.DISCORD_GUILD_ID)
@@ -19,9 +19,7 @@ GUILD = discord.Object(id=settings.DISCORD_GUILD_ID)
 
 def can_access_bot(interaction: discord.Interaction) -> bool:
     """Return True if the interaction is from the configured guild"""
-    if interaction.guild.id != GUILD.id:
-        return False
-    return True
+    return interaction.guild is not None and interaction.guild.id == GUILD.id
 
 
 class BotClient(discord.Client):
@@ -45,14 +43,15 @@ client = BotClient(intents=intents)
 
 @client.event
 async def on_ready():
-    print(f"Logged in as {client.user} (ID: {client.user.id})")
+    if client.user:
+        print(f"Logged in as {client.user} (ID: {client.user.id})")
 
 
 async def tag_autocomplete(
     interaction: discord.Interaction, current: str
 ) -> List[app_commands.Choice[str]]:
     """Render autocomplete suggestions for tags"""
-    tags = [tag.slug async for tag in Tag.objects.filter().order_by("pk")]
+    tags = [tag.slug async for tag in Tag.objects.filter().order_by("pk")]  # ty: ignore[missing-attribute]
     return [
         app_commands.Choice(name=tag, value=tag)
         for tag in tags
@@ -69,16 +68,26 @@ async def tag_autocomplete(
 @app_commands.check(can_access_bot)
 @app_commands.autocomplete(tag=tag_autocomplete)
 async def archive(
-    interaction: discord.Interaction, tag: str, after: str = None, before: str = None
+    interaction: discord.Interaction,
+    tag: str,
+    after: str | None = None,
+    before: str | None = None,
 ):
+    channel = interaction.channel
+    if channel is None or isinstance(channel, discord.DMChannel):
+        await interaction.response.send_message(
+            "Sorry, I can only archive server channels.", ephemeral=True
+        )
+        return
+
     await interaction.response.send_message(
-        f"Archiving channel `#{interaction.channel.name}` to tag `{tag}`. This might take a minute, I'll message you when I'm done.",
+        f"Archiving channel `#{channel.name}` to tag `{tag}`. This might take a minute, I'll message you when I'm done.",
         ephemeral=True,
     )
     await sync_to_async(archive_discord_channel.delay)(
-        channel_id=interaction.channel.id,
+        channel_id=str(channel.id),
         tag_slug=tag,
-        user_id=interaction.user.id,
+        user_id=str(interaction.user.id),
         after=after,
         before=before,
     )

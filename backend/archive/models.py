@@ -36,7 +36,7 @@ class Tag(models.Model):
         - Delete old banner image when banner file changes
         """
         if self.pk:
-            old_tag = Tag.objects.get(pk=self.pk)
+            old_tag = Tag.objects.get(pk=self.pk)  # ty: ignore[missing-attribute]
             if old_tag.banner.name != self.banner.name:
                 old_tag.banner.delete(save=False)
         super(Tag, self).save(*args, **kwargs)
@@ -87,24 +87,24 @@ class Nickname(models.Model):
 
     def add_author(self, discord_id: str):
         """Get or create an Author by discord id and add to this Nickname"""
-        author, _created = Author.objects.get_or_create(discord_id=discord_id)
-        self.authors.add(author)
+        author, _created = Author.objects.get_or_create(discord_id=discord_id)  # ty: ignore[missing-attribute]
+        self.authors.add(author)  # ty: ignore[missing-attribute]
 
     @property
     def last_author(self):
         """Return the last Author that used this Nickname"""
-        return self.authors.last()
+        return self.authors.last()  # ty: ignore[missing-attribute]
 
     @classmethod
     def get_or_create_with_author(
         cls,
         name: str,
         discord_id: str,
-        avatar: str = None,
+        avatar: str | None = None,
     ) -> "Nickname":
         """Create a new Nickname if one does not exist,
         and create a new Author if one does not exist"""
-        nickname, _ = cls.objects.get_or_create(name=name)
+        nickname, _ = cls.objects.get_or_create(name=name)  # ty: ignore[missing-attribute]
         nickname.avatar = avatar
         nickname.add_author(discord_id)
         nickname.save()
@@ -123,7 +123,7 @@ class Message(models.Model):
     raw_message = models.JSONField(null=True)
 
     def __str__(self):
-        if message := self.raw_message.get("content"):
+        if message := self.raw_message.get("content"):  # ty: ignore[missing-attribute]
             return message
         return self.discord_id
 

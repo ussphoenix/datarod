@@ -40,4 +40,4 @@ class NicknameAdmin(admin.ModelAdmin):
     filter_horizontal = ["authors"]
 
     def discord_ids_for_nickname(self, obj: "Nickname") -> str:
-        return ", ".join([author.discord_id for author in obj.authors.all()])
+        return ", ".join([author.discord_id for author in obj.authors.all()])  # ty: ignore[missing-attribute]

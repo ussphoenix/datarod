@@ -35,8 +35,8 @@ class Command(BaseCommand):
         tag_slug = options["tag"]
         channel_name = options["channel"]
         file_name = options["file"]
-        tag = Tag.objects.get(slug=tag_slug)
-        channel, _ = Channel.objects.get_or_create(name=channel_name, tag=tag)
+        tag = Tag.objects.get(slug=tag_slug)  # ty: ignore[missing-attribute]
+        channel, _ = Channel.objects.get_or_create(name=channel_name, tag=tag)  # ty: ignore[missing-attribute]
 
         with open(file_name) as fp:
             soup = BeautifulSoup(fp, features="html.parser")
@@ -105,10 +105,10 @@ class Command(BaseCommand):
                     },
                 }
                 nickname = Nickname.get_or_create_with_author(
-                    name=group["author_name"], discord_id=group["author_id"]
+                    name=str(group["author_name"]), discord_id=str(group["author_id"])
                 )
 
-                message, _ = Message.objects.get_or_create(
+                message, _ = Message.objects.get_or_create(  # ty: ignore[missing-attribute]
                     discord_id=group["message_id"],
                     channel=channel,
                     defaults={

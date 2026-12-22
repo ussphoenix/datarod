@@ -1,5 +1,5 @@
 import os
-from typing import Union
+from typing import Any
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -10,13 +10,13 @@ def strtobool(value: str) -> bool:
 
 def get_env(
     var_name,
-    default: any = None,
+    default: Any = None,
     is_bool: bool = False,
     is_int: bool = False,
     is_float: bool = False,
     is_list: bool = False,
     is_required: bool = False,
-) -> Union[str, bool, int, float]:
+) -> Any:
     """Loads a value from the environment variable <var_name> and returns
     that value, optionally explicitly cast as a type.
     If the environment variable is not set, return <default>.

@@ -30,7 +30,7 @@ def archive_channel(channel_id: str, tag: Tag) -> Tuple[Channel, bool]:
     response = requests.get(url, headers=discord_headers)
     response.raise_for_status()
     data = response.json()
-    (channel, created) = Channel.objects.get_or_create(discord_id=channel_id, tag=tag)
+    (channel, created) = Channel.objects.get_or_create(discord_id=channel_id, tag=tag)  # ty: ignore[missing-attribute]
     channel.name = data.get("name")
     channel.topic = data.get("topic")
     channel.save()
@@ -38,7 +38,7 @@ def archive_channel(channel_id: str, tag: Tag) -> Tuple[Channel, bool]:
 
 
 def archive_messages(
-    channel: Channel, before: str, after: str | None = None
+    channel: Channel, before: str | None, after: str | None = None
 ) -> Tuple[str | None, bool]:
     """Fetch messages from Discord's API and persist to database
     This method will fetch and archive messages in groups of 100, and will return True
@@ -62,7 +62,7 @@ def archive_messages(
         if message_details.get("id") == after:
             return None, False
 
-        (message, created) = Message.objects.get_or_create(
+        (message, created) = Message.objects.get_or_create(  # ty: ignore[missing-attribute]
             discord_id=message_details.get("id"), channel=channel
         )
         if not created:
@@ -246,8 +246,8 @@ def archive_discord_channel(
 
     # Confirm that the tag exists
     try:
-        tag = Tag.objects.get(slug=tag_slug)
-    except Tag.DoesNotExist:
+        tag = Tag.objects.get(slug=tag_slug)  # ty: ignore[missing-attribute]
+    except Tag.DoesNotExist:  # ty: ignore[missing-attribute]
         send_discord_message(
             user_id=user_id,
             message_type=MessageType.ERROR,

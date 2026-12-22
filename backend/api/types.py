@@ -84,7 +84,7 @@ class TagMutation(Mutation):
 
         # Update existing tag
         if id:
-            tag = Tag.objects.get(pk=from_global_id(id).id)
+            tag = Tag.objects.get(pk=from_global_id(id).id)  # ty: ignore[missing-attribute]
             for key, value in update_fields.items():
                 setattr(tag, key, value)
         else:
@@ -92,12 +92,12 @@ class TagMutation(Mutation):
 
         # Update (or clear) tag banner
         if clear_banner:
-            tag.banner = None
+            tag.banner = None  # ty: ignore[invalid-assignment]
         elif banner:
             tag.banner = banner
 
         tag.save()
-        return TagMutation(tag=tag)
+        return TagMutation(tag=tag)  # ty: ignore[unknown-argument]
 
 
 class ChannelType(DjangoObjectType):
@@ -126,7 +126,7 @@ class NicknameType(DjangoObjectType):
 
     @login_required
     def resolve_discord_ids(root, info, **kwargs):
-        return [author.discord_id for author in root.authors.all()]
+        return [author.discord_id for author in root.authors.all()]  # ty: ignore[missing-attribute]
 
     class Meta:
         model = Nickname
@@ -154,7 +154,7 @@ class NicknameMutation(Mutation):
     @login_required
     @staff_required
     def mutate(root, info, id, name=None, avatar=None, color=None):
-        nickname = Nickname.objects.get(pk=from_global_id(id).id)
+        nickname = Nickname.objects.get(pk=from_global_id(id).id)  # ty: ignore[missing-attribute]
         if name:
             nickname.name = name
         if avatar:
@@ -162,7 +162,7 @@ class NicknameMutation(Mutation):
         if color:
             nickname.color = color
         nickname.save()
-        return NicknameMutation(nickname=nickname)
+        return NicknameMutation(nickname=nickname)  # ty: ignore[unknown-argument]
 
 
 class MessageType(DjangoObjectType):
