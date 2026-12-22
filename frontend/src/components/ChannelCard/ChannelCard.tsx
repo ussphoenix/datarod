@@ -19,7 +19,7 @@ export default function ChannelCard(
       <div className="mt-auto">
         <NavLink
           to={`${constants.ROUTES.CHANNEL}/${channel?.id}`}
-          className="inline-block rounded-md border border-gray-500 px-4 py-2 hover:border-transparent hover:bg-lcarsOrange-100"
+          className="hover:bg-lcarsOrange-100 inline-block rounded-md border border-gray-500 px-4 py-2 hover:border-transparent"
         >
           Read Channel
         </NavLink>

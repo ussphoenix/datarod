@@ -1,7 +1,7 @@
 export default function ErrorView(): React.JSX.Element {
   return (
     <>
-      <h1 className="font-title text-3xl tracking-wide text-lcarsYellow-200">
+      <h1 className="font-title text-lcarsYellow-200 text-3xl tracking-wide">
         An unhandled error has occurred!
       </h1>
       <p className="leading-loose">

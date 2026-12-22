@@ -39,7 +39,7 @@ export default function ResultRow(props: ResultRowProps): React.JSX.Element {
 
   return (
     <NavLink
-      className="my-4 flex items-center justify-between hover:text-lcarsPurple-100"
+      className="hover:text-lcarsPurple-100 my-4 flex items-center justify-between"
       to={getRoute()}
     >
       <div>{name}</div>

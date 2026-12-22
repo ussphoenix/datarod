@@ -137,14 +137,14 @@ export default function MessageRow(props: MessageRowProps): React.JSX.Element {
                     required
                     className={clsx(
                       "rounded-l-md border border-gray-600 bg-gray-700 p-2 text-gray-300",
-                      errors?.name && "ring-1 ring-lcarsPink-100",
+                      errors?.name && "ring-lcarsPink-100 ring-1",
                     )}
                   />
                   <button
                     type="button"
                     className={clsx(
-                      "border border-gray-600 bg-gray-700 p-2 hover:bg-lcarsBlue-100 hover:text-gray-800",
-                      errors?.name && "ring-1 ring-lcarsPink-100",
+                      "hover:bg-lcarsBlue-100 border border-gray-600 bg-gray-700 p-2 hover:text-gray-800",
+                      errors?.name && "ring-lcarsPink-100 ring-1",
                     )}
                     onClick={() => setEditingNickname(false)}
                   >
@@ -153,8 +153,8 @@ export default function MessageRow(props: MessageRowProps): React.JSX.Element {
                   <button
                     type="submit"
                     className={clsx(
-                      "rounded-r-md border border-lcarsBlue-600 bg-lcarsAqua p-2 hover:bg-lcarsPurple-200 hover:text-gray-800",
-                      errors?.name && "ring-1 ring-lcarsPink-100",
+                      "border-lcarsBlue-600 bg-lcarsAqua hover:bg-lcarsPurple-200 rounded-r-md border p-2 hover:text-gray-800",
+                      errors?.name && "ring-lcarsPink-100 ring-1",
                     )}
                   >
                     Save
@@ -173,7 +173,7 @@ export default function MessageRow(props: MessageRowProps): React.JSX.Element {
           {me?.isStaff && message?.nickname && (
             <button
               type="button"
-              className="cursor-pointer text-lcarsPurple-300 hover:text-lcarsBlue-200"
+              className="text-lcarsPurple-300 hover:text-lcarsBlue-200 cursor-pointer"
               title="Edit Nickname"
               onClick={() => setEditingNickname(!editingNickname)}
             >

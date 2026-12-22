@@ -116,7 +116,7 @@ export default function AdminTagView(): React.JSX.Element {
                   as="select"
                   className={clsx(
                     "rounded-md border border-gray-600 bg-gray-700 p-2 text-gray-300",
-                    errors?.tagType && "ring-1 ring-lcarsPink-100",
+                    errors?.tagType && "ring-lcarsPink-100 ring-1",
                   )}
                   name="tagType"
                   required
@@ -130,7 +130,7 @@ export default function AdminTagView(): React.JSX.Element {
                       ),
                   )}
                 </Field>
-                <div className="mt-2 text-lcarsPink-100">
+                <div className="text-lcarsPink-100 mt-2">
                   <ErrorMessage name="tagType" />
                 </div>
               </div>
@@ -142,12 +142,12 @@ export default function AdminTagView(): React.JSX.Element {
                 <Field
                   className={clsx(
                     "rounded-md border border-gray-600 bg-gray-700 p-2 text-gray-300",
-                    errors?.name && "ring-1 ring-lcarsPink-100",
+                    errors?.name && "ring-lcarsPink-100 ring-1",
                   )}
                   name="name"
                   required
                 />
-                <div className="mt-2 text-lcarsPink-100">
+                <div className="text-lcarsPink-100 mt-2">
                   <ErrorMessage name="name" />
                 </div>
               </div>
@@ -159,12 +159,12 @@ export default function AdminTagView(): React.JSX.Element {
                 <Field
                   className={clsx(
                     "rounded-md border border-gray-600 bg-gray-700 p-2 text-gray-300",
-                    errors?.slug && "ring-1 ring-lcarsPink-100",
+                    errors?.slug && "ring-lcarsPink-100 ring-1",
                   )}
                   name="slug"
                   required
                 />
-                <div className="mt-2 text-lcarsPink-100">
+                <div className="text-lcarsPink-100 mt-2">
                   <ErrorMessage name="slug" />
                 </div>
                 <div className="mt-2 text-sm text-gray-300">
@@ -180,10 +180,10 @@ export default function AdminTagView(): React.JSX.Element {
               </label>
               <div>
                 {data?.tag?.banner && (
-                  <div className="relative pb-2 pr-2">
+                  <div className="relative pr-2 pb-2">
                     <button
                       type="button"
-                      className="absolute -right-1 -top-1 rounded-full bg-black text-center text-white ring-1 ring-white hover:bg-lcarsOrange-400"
+                      className="hover:bg-lcarsOrange-400 absolute -top-1 -right-1 rounded-full bg-black text-center text-white ring-1 ring-white"
                       onClick={() => {
                         mutateTag({
                           variables: {
@@ -213,11 +213,11 @@ export default function AdminTagView(): React.JSX.Element {
                   ref={uploadField}
                   className={clsx(
                     "rounded-md border border-gray-600 bg-gray-700 p-2 text-gray-300",
-                    errors?.banner && "ring-1 ring-lcarsPink-100",
+                    errors?.banner && "ring-lcarsPink-100 ring-1",
                   )}
                   name="banner"
                 />
-                <div className="mt-2 text-lcarsPink-100">
+                <div className="text-lcarsPink-100 mt-2">
                   <ErrorMessage name="banner" />
                 </div>
                 <div className="mt-2 text-sm text-gray-300">
@@ -233,11 +233,11 @@ export default function AdminTagView(): React.JSX.Element {
                   as="textarea"
                   className={clsx(
                     "h-32 w-72 rounded-md border border-gray-600 bg-gray-700 p-2 text-gray-300",
-                    errors?.description && "ring-1 ring-lcarsPink-100",
+                    errors?.description && "ring-lcarsPink-100 ring-1",
                   )}
                   name="description"
                 />
-                <div className="mt-2 text-lcarsPink-100">
+                <div className="text-lcarsPink-100 mt-2">
                   <ErrorMessage name="description" />
                 </div>
               </div>
@@ -249,11 +249,11 @@ export default function AdminTagView(): React.JSX.Element {
                 <Field
                   className={clsx(
                     "rounded-md border border-gray-600 bg-gray-700 p-2 text-gray-300",
-                    errors?.name && "ring-1 ring-lcarsPink-100",
+                    errors?.name && "ring-lcarsPink-100 ring-1",
                   )}
                   name="startDate"
                 />
-                <div className="mt-2 text-lcarsPink-100">
+                <div className="text-lcarsPink-100 mt-2">
                   <ErrorMessage name="startDate" />
                 </div>
                 <div className="mt-2 text-sm text-gray-300">
@@ -268,11 +268,11 @@ export default function AdminTagView(): React.JSX.Element {
                 <Field
                   className={clsx(
                     "rounded-md border border-gray-600 bg-gray-700 p-2 text-gray-300",
-                    errors?.name && "ring-1 ring-lcarsPink-100",
+                    errors?.name && "ring-lcarsPink-100 ring-1",
                   )}
                   name="endDate"
                 />
-                <div className="mt-2 text-lcarsPink-100">
+                <div className="text-lcarsPink-100 mt-2">
                   <ErrorMessage name="endDate" />
                 </div>{" "}
                 <div className="mt-2 text-sm text-gray-300">
@@ -283,7 +283,7 @@ export default function AdminTagView(): React.JSX.Element {
               <div>
                 <button
                   type="submit"
-                  className="rounded-md bg-lcarsPurple-100 px-4 py-2 text-gray-800 hover:bg-lcarsBlue-500 hover:text-white"
+                  className="bg-lcarsPurple-100 hover:bg-lcarsBlue-500 rounded-md px-4 py-2 text-gray-800 hover:text-white"
                 >
                   Save
                 </button>

@@ -54,7 +54,7 @@ export default function TagCard(props: TagCardProps) {
         <h1 className="text-2xl font-bold drop-shadow-2xl">{tag?.name}</h1>
       </div>
 
-      <div className="flex grow flex-col px-4 pb-4 pt-2">
+      <div className="flex grow flex-col px-4 pt-2 pb-4">
         <div className="grow">
           <p className="pb-4 text-gray-300">{tag?.description}</p>
         </div>
@@ -63,14 +63,14 @@ export default function TagCard(props: TagCardProps) {
           {adminView ? (
             <NavLink
               to={`${constants.ROUTES.ADMIN_TAG}/${tag?.id}`}
-              className="inline-block rounded-md border border-gray-500 px-4 py-2 hover:border-transparent hover:bg-lcarsOrange-100"
+              className="hover:bg-lcarsOrange-100 inline-block rounded-md border border-gray-500 px-4 py-2 hover:border-transparent"
             >
               Edit
             </NavLink>
           ) : (
             <NavLink
               to={`${constants.ROUTES.CHANNELS}/${tag?.id}`}
-              className="inline-block rounded-md bg-lcarsAqua px-4 py-2 hover:bg-lcarsPink-100"
+              className="bg-lcarsAqua hover:bg-lcarsPink-100 inline-block rounded-md px-4 py-2"
             >
               Browse Channels
             </NavLink>

@@ -28,7 +28,7 @@ export default function ScrollToTop(): React.JSX.Element {
       type="button"
       onClick={scrollToTop}
       className={clsx(
-        "fixed bottom-8 right-8 flex h-10 w-10 items-center justify-center rounded-full bg-lcarsBlue-800 hover:bg-lcarsPurple-100",
+        "bg-lcarsBlue-800 hover:bg-lcarsPurple-100 fixed right-8 bottom-8 flex h-10 w-10 items-center justify-center rounded-full",
         !visible && "hidden",
       )}
     >

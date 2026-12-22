@@ -48,8 +48,8 @@ export default function AdminTagsView(): React.JSX.Element {
               className={clsx(
                 "rounded-2xl border px-2",
                 activeTab === key
-                  ? "border-transparent bg-lcarsYellow-300 text-gray-900"
-                  : "border-lcarsYellow-300 px-2 text-white hover:border-transparent hover:bg-lcarsPurple-100 hover:text-gray-900",
+                  ? "bg-lcarsYellow-300 border-transparent text-gray-900"
+                  : "border-lcarsYellow-300 hover:bg-lcarsPurple-100 px-2 text-white hover:border-transparent hover:text-gray-900",
               )}
               onClick={() => setActiveTab(key as TagType)}
             >
@@ -62,8 +62,8 @@ export default function AdminTagsView(): React.JSX.Element {
             className={clsx(
               "rounded-2xl border px-2",
               activeTab === null
-                ? "border-transparent bg-lcarsYellow-300 text-gray-900"
-                : "border-lcarsYellow-300 px-2 text-white hover:border-transparent hover:bg-lcarsPurple-100 hover:text-gray-900",
+                ? "bg-lcarsYellow-300 border-transparent text-gray-900"
+                : "border-lcarsYellow-300 hover:bg-lcarsPurple-100 px-2 text-white hover:border-transparent hover:text-gray-900",
             )}
             onClick={() => setActiveTab(null)}
           >
@@ -74,7 +74,7 @@ export default function AdminTagsView(): React.JSX.Element {
         <div className="ml-2 md:ml-auto">
           <NavLink
             to={constants.ROUTES.ADMIN_TAG}
-            className="ml-auto flex items-center rounded-md bg-lcarsBlue-500 p-2 hover:bg-lcarsBlue-800"
+            className="bg-lcarsBlue-500 hover:bg-lcarsBlue-800 ml-auto flex items-center rounded-md p-2"
           >
             <PlusIcon className="size-6 pe-1" />
             Add New
