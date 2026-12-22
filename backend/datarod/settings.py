@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
 from pathlib import Path
+from urllib.parse import urljoin
 
 from utils.environment import get_env
 
@@ -78,6 +79,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "social_django.middleware.SocialAuthExceptionMiddleware",
 ]
 
 ROOT_URLCONF = "datarod.urls"
@@ -241,9 +243,10 @@ SOCIAL_AUTH_REVOKE_TOKENS_ON_DISCONNECT = True
 SOCIAL_AUTH_LOGIN_REDIRECT_URL = get_env(
     "SOCIAL_AUTH_LOGIN_REDIRECT_URL", "http://localhost:8080/"
 )
-SOCIAL_AUTH_LOGIN_ERROR_URL = get_env(
-    "SOCIAL_AUTH_LOGIN_ERROR_URL", "http://localhost:8080/"
-)
+SOCIAL_AUTH_LOGIN_ERROR_URL = urljoin(SOCIAL_AUTH_LOGIN_REDIRECT_URL, "/login-error")
+SOCIAL_AUTH_ERROR_TRANSPORT = ["query"]
+SOCIAL_AUTH_ERROR_INCLUDE_METADATA = True
+SOCIAL_AUTH_RAISE_EXCEPTIONS = False
 SOCIAL_AUTH_DISCORD_KEY = get_env("SOCIAL_AUTH_DISCORD_KEY")
 SOCIAL_AUTH_DISCORD_SECRET = get_env("SOCIAL_AUTH_DISCORD_SECRET")
 SOCIAL_AUTH_REDIRECT_IS_HTTPS = get_env(

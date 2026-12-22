@@ -7,6 +7,7 @@ import { MeProvider } from "@providers/MeProvider";
 import { RecentChannelProvider } from "@providers/RecentChannelsProvider";
 import { ErrorView } from "@views/ErrorView";
 import { HomeView } from "@views/HomeView";
+import { LoginErrorView } from "@views/LoginErrorView";
 import { NotFoundView } from "@views/NotFoundView";
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
@@ -80,6 +81,7 @@ const router = createBrowserRouter([
       },
     ],
   },
+  { path: constants.ROUTES.LOGIN_ERROR, element: <LoginErrorView /> },
   {
     path: "*",
     element: (

@@ -49,5 +49,6 @@ export default {
     CHANNEL: "/channel",
     ADMIN_TAGS: "/admin/tags",
     ADMIN_TAG: "/admin/tag",
+    LOGIN_ERROR: "/login-error",
   },
 };
