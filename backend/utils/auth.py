@@ -1,6 +1,5 @@
-import requests
 from social_core.backends.discord import DiscordOAuth2
-from social_core.exceptions import AuthForbidden
+from social_core.exceptions import AuthPolicyError, AuthProviderError
 
 from django.conf import settings
 
@@ -22,9 +21,11 @@ class Discord(DiscordOAuth2):
         auth_header = {"Authorization": "Bearer %s" % access_token}
         try:
             response = self.get_json(url, headers=auth_header)
-        except requests.exceptions.HTTPError:
+        except AuthProviderError as error:
             # If user not in guild, stop right here
-            raise AuthForbidden
+            if error.status_code in (403, 404):
+                raise AuthPolicyError(self) from error
+            raise
         else:
             guild_data = {"roles": response.get("roles", [])}
         data["guild"] = guild_data

@@ -41,7 +41,9 @@ def logout_view(request):
 @never_cache
 @psa("social:complete")
 def social_begin(request, backend):
-    return do_auth(request.backend, redirect_name=REDIRECT_FIELD_NAME)
+    return do_auth(
+        request.backend, redirect_name=REDIRECT_FIELD_NAME, user=request.user
+    )
 
 
 urlpatterns = [
