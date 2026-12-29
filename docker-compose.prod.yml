@@ -93,7 +93,6 @@ services:
       traefik.http.routers.phxfe.entrypoints: "websecure"
       traefik.http.routers.phxfe.rule: "Host(`ussphoenixarchive.com`)"
       traefik.http.routers.phxfe.tls: "true"
-      traefik.http.routers.phxfe.tls.certresolver: "le"
       traefik.http.routers.phxfe.middlewares: "phxfe-compress,phxfe-bodylimit"
       traefik.http.middlewares.phxfe-compress.compress: "true"
       traefik.http.middlewares.phxfe-bodylimit.buffering.maxRequestBodyBytes: "12582912" # Hard cap on request body size (≈12MB)
