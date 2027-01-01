@@ -80,17 +80,12 @@ services:
       - 8000
     networks:
       - internal
-      - proxy
+      - proxy-public
     labels:
       traefik.enable: "true"
-      traefik.docker.network: "proxy"
-      # HTTP to HTTPS redirect
-      traefik.http.routers.phxfe-http.entrypoints: "web"
-      traefik.http.routers.phxfe-http.rule: "Host(`ussphoenixarchive.com`)"
-      traefik.http.routers.phxfe-http.middlewares: "phxfe-redirect-https"
-      traefik.http.middlewares.phxfe-redirect-https.redirectscheme.scheme: "https"
+      traefik.docker.network: "proxy-public"
       # Endpoint registration
-      traefik.http.routers.phxfe.entrypoints: "websecure"
+      traefik.http.routers.phxfe.entrypoints: "websecure,public"
       traefik.http.routers.phxfe.rule: "Host(`ussphoenixarchive.com`)"
       traefik.http.routers.phxfe.tls: "true"
       traefik.http.routers.phxfe.middlewares: "phxfe-compress,phxfe-bodylimit"
@@ -129,7 +124,7 @@ volumes:
   media:
 
 networks:
-  proxy:
-    name: proxy
+  proxy-public:
+    name: proxy-public
     external: true
   internal:
